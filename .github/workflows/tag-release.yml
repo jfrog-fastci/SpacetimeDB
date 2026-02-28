@@ -2,11 +2,21 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   on-release:
     name: Re-tag latest
     runs-on: ubuntu-latest
     steps:
+      - uses: jfrog-fastci/fastci@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          create_issues_from_insights: "true"
+          accept_terms: "yes"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v2
 

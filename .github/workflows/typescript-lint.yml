@@ -7,10 +7,20 @@ on:
       - master
   merge_group:
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   build:
     runs-on: spacetimedb-new-runner-2
     steps:
+      - uses: jfrog-fastci/fastci@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          create_issues_from_insights: "true"
+          accept_terms: "yes"
+
       - name: Checkout repository
         uses: actions/checkout@v4
 

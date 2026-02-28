@@ -9,11 +9,21 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   docker-amd64:
     runs-on: ubuntu-latest
     name: Build DockerHub AMD64 Container
     steps:
+      - uses: jfrog-fastci/fastci@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          create_issues_from_insights: "true"
+          accept_terms: "yes"
+
       - name: Checkout
         uses: actions/checkout@v3
       - name: Docker meta
@@ -71,6 +81,12 @@ jobs:
     runs-on: arm-runner
     name: Build DockerHub ARM64 Container
     steps:
+      - uses: jfrog-fastci/fastci@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          create_issues_from_insights: "true"
+          accept_terms: "yes"
+
       - name: Install jq
         run: sudo apt-get install jq -y
       - name: Prune stale references

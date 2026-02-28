@@ -4,12 +4,19 @@ on:
   pull_request:
     types: [opened, synchronize]
   merge_group:
-permissions: read-all
+permissions:
+  issues: write read-all
 
 jobs:
   version_upgrade_check:
     runs-on: spacetimedb-new-runner-2
     steps:
+      - uses: jfrog-fastci/fastci@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          create_issues_from_insights: "true"
+          accept_terms: "yes"
+
       - name: Checkout
         uses: actions/checkout@v3
       - uses: dsherret/rust-toolchain-file@v1

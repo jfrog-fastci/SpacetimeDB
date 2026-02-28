@@ -8,6 +8,10 @@ on:
       - master
       - release/*
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   build-cli:
     strategy:
@@ -30,6 +34,12 @@ jobs:
     runs-on: ${{ matrix.runner }}
 
     steps:
+      - uses: jfrog-fastci/fastci@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          create_issues_from_insights: "true"
+          accept_terms: "yes"
+
       - name: Checkout
         uses: actions/checkout@v3
 
