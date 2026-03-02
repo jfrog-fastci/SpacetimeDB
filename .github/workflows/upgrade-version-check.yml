@@ -1,11 +1,13 @@
 name: Upgrade Version Check
 
-on:
-  pull_request:
-    types: [opened, synchronize]
-  merge_group:
 permissions:
-  issues: write read-all
+  contents: read
+  issues: write
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
 jobs:
   version_upgrade_check:

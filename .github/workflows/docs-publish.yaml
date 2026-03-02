@@ -1,13 +1,13 @@
 name: Docs / Publish
 
 permissions:
-  issues: write
   contents: read
+  issues: write
 
 on:
-  push:
-    branches:
-      - docs/release
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
 jobs:
   build:

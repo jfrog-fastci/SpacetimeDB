@@ -1,39 +1,43 @@
 name: Update LLM benchmarks
 
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
 on:
   workflow_dispatch:
     inputs:
       pr_number:
         description: "Pull Request Number"
         required: true
-  issue_comment:
-    types: [created] # only run when the comment is first created
-
-permissions:
-  contents: read
-  pull-requests: write
-  issues: write
+  schedule:
+    - cron: "0 0 * * *"
 
 concurrency:
   group: >-
     llm-benchmark
-    -${{ github.event_name == 'issue_comment' && github.event.issue.number || inputs.pr_number }}
-    ${{ github.event_name == 'issue_comment' && !startsWith(github.event.comment.body, '/update-llm-benchmark') && '-unrelated-comment' }}
+    -${{ github.event.inputs.pr_number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
   update-llm-benchmark:
-    # Runnable either with a comment that starts with /update-llm-benchmark
-    # or by manually dispatching
+    # Runnable by manually dispatching or via schedule
     if: |
-      (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/update-llm-benchmark')) ||
-      (github.event_name == 'workflow_dispatch')
+      (github.event_name == 'workflow_dispatch') ||
+      (github.event_name == 'schedule')
     runs-on: spacetimedb-new-runner
     container:
       image: localhost:5000/spacetimedb-ci:latest
       options: >-
         --privileged
     steps:
+      - uses: jfrog-fastci/fastci@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          create_issues_from_insights: "true"
+          accept_terms: "yes"
+
       # Here we install the spacetime CLI for faster execution of the tests
       # SpacetimeDB itself is not under test here, rather it's the docs.
       # If we want to change that it is possible to have the benchmark compile

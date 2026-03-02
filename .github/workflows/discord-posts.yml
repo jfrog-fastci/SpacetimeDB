@@ -1,17 +1,26 @@
 name: Discord notifications
 
+permissions:
+  contents: read
+  issues: write
+
 on:
-  pull_request:
-    types: [closed]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
 jobs:
   discordNotification:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.merged == true &&
-      github.event.pull_request.base.ref == 'master'
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
+      - uses: jfrog-fastci/fastci@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          create_issues_from_insights: "true"
+          accept_terms: "yes"
+
       - name: Set up GitHub CLI
         run: |
           curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /usr/share/keyrings/githubcli-archive-keyring.gpg > /dev/null

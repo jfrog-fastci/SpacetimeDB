@@ -1,11 +1,17 @@
 name: Attach client binaries to release
 
+permissions:
+  contents: read
+  issues: write
+
 on:
   workflow_dispatch:
     inputs:
       release_tag:
         description: "Release tag (e.g. v1.9.0)"
         required: true
+  schedule:
+    - cron: "0 0 * * *"
 
 jobs:
   upload-assets:
@@ -14,6 +20,12 @@ jobs:
       contents: write  # needed to modify releases
 
     steps:
+      - uses: jfrog-fastci/fastci@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          create_issues_from_insights: "true"
+          accept_terms: "yes"
+
       - name: Checkout
         uses: actions/checkout@v4
 
