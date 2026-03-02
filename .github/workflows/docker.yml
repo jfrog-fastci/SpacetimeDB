@@ -1,17 +1,13 @@
 name: Docker Image
 
-on:
-  push:
-    branches:
-      - master
-      - staging
-      - dev
-    tags:
-      - 'v*'
-
 permissions:
   contents: read
   issues: write
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
 jobs:
   docker-amd64:

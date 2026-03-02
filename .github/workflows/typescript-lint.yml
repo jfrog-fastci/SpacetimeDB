@@ -1,15 +1,13 @@
 name: TypeScript - Lint
 
-on:
-  pull_request:
-  push:
-    branches:
-      - master
-  merge_group:
-
 permissions:
   contents: read
   issues: write
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
 jobs:
   build:

@@ -1,16 +1,13 @@
 name: Package SpacetimeDB CLI
 
-on:
-  push:
-    tags:
-      - '**'
-    branches:
-      - master
-      - release/*
-
 permissions:
   contents: read
   issues: write
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
 jobs:
   build-cli:

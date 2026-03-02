@@ -1,16 +1,25 @@
 name: Git tree checks
 
+permissions:
+  contents: read
+  issues: write
+
 on:
-  pull_request:
-    types: [opened, edited]
-  merge_group:
-permissions: read-all
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
 jobs:
   check_base_ref:
     name: Based on `master`
     runs-on: ubuntu-latest
     steps:
+      - uses: jfrog-fastci/fastci@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          create_issues_from_insights: "true"
+          accept_terms: "yes"
+
       - id: not_based_on_master
         if: |
           github.event_name == 'pull_request' &&

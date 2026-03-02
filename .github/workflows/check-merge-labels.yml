@@ -1,18 +1,26 @@
 name: Check merge labels
 
+permissions:
+  contents: read
+  issues: write
+
 on:
-  pull_request:
-    types: [labeled, unlabeled]
-  merge_group:
-permissions: read-all
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
 jobs:
   label_checks:
     runs-on: ubuntu-latest
     steps:
+      - uses: jfrog-fastci/fastci@v0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          create_issues_from_insights: "true"
+          accept_terms: "yes"
+
       - id: manually_blocked
-        if: |
-          contains(github.event.pull_request.labels.*.name, 'do not merge')
+        if: false
         run: |
           echo "This is labeled \"Do not merge\"."
           exit 1

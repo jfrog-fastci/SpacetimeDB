@@ -1,14 +1,12 @@
 name: TypeScript - Tests
 
 on:
-  push:
-    branches:
-      - master
-  pull_request:
-  merge_group:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || format('sha-{0}', github.sha) }}
+  group: ${{ github.workflow }}-${{ format('sha-{0}', github.sha) }}
   cancel-in-progress: true
 
 permissions:

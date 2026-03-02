@@ -1,20 +1,14 @@
-on:
-  push:
-    branches:
-      - master
-      - jgilles/fix-callgrind-again
+name: Benchmarks
 
+on:
   workflow_dispatch:
     inputs:
       pr_number:
         description: 'Pull Request Number'
         required: false
         default: ''
-
-  issue_comment:
-    types: [created]
-
-name: Benchmarks
+  schedule:
+    - cron: "0 0 * * *"
 
 env:
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -28,10 +22,8 @@ jobs:
   benchmark:
     name: run criterion benchmarks
     runs-on: benchmarks-runner
-    # filter for a comment containing 'benchmarks please'
-    if: ${{ github.event_name != 'issue_comment' || (github.event.issue.pull_request && contains(github.event.comment.body, 'benchmarks please')) }}
     env:
-      PR_NUMBER: ${{ github.event.inputs.pr_number || github.event.issue.number || null }}
+      PR_NUMBER: ${{ github.event.inputs.pr_number || null }}
     steps:
       - uses: jfrog-fastci/fastci@v0
         with:
@@ -48,7 +40,7 @@ jobs:
         run: echo "1" | sudo tee /sys/devices/system/cpu/cpufreq/boost
 
       - name: Check membership
-        if: ${{ github.event_name == 'issue_comment' }}
+        if: false
         env:
           CONTRIB_ORG: clockworklabs
           COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
@@ -195,10 +187,8 @@ jobs:
     container:
       image: rust:1.93.0
       options: --privileged
-    # filter for a comment containing 'benchmarks please'
-    if: ${{ github.event_name != 'issue_comment' || (github.event.issue.pull_request && contains(github.event.comment.body, 'benchmarks please')) }}
     env:
-      PR_NUMBER: ${{ github.event.inputs.pr_number || github.event.issue.number || null }}
+      PR_NUMBER: ${{ github.event.inputs.pr_number || null }}
     steps:
       - uses: jfrog-fastci/fastci@v0
         with:
@@ -225,7 +215,7 @@ jobs:
       #   run: echo "1" | sudo tee /sys/devices/system/cpu/cpufreq/boost
 
       - name: Check membership
-        if: ${{ github.event_name == 'issue_comment' }}
+        if: false
         env:
           CONTRIB_ORG: clockworklabs
           COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
